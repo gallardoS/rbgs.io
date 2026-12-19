@@ -35,6 +35,8 @@ import { PremadeQueueLabPage } from './PremadeQueueLab';
 import { FloatingNotificationsProvider } from './FloatingNotifications';
 import { PlayActivityNotice } from './PlayActivityNotice';
 
+const showWargamesNotice = import.meta.env.VITE_WARGAMES_NOTICE !== 'false';
+
 function useSession() {
   const navigate = useNavigate();
   const { language } = useLocale();
@@ -141,7 +143,7 @@ function Home({ profile, loading, authError }: Session) {
       motion.removeEventListener('change', schedule);
     };
   }, []);
-  return <main><section className="hero" ref={heroRef} aria-labelledby="hero-heading"><HeroBackground /><div className="hero-content">
+  return <main className="home-page"><section className="hero" ref={heroRef} aria-labelledby="hero-heading"><HeroBackground /><div className="hero-content">
     <img className="forever-icon" src="/wow-forever.svg" width="80" height="69" alt="" />
     <HeroCopy as="h1" id="hero-heading" message="heroTitle" />
     <HeroCopy as="p" className="hero-introduction" message="heroSolution" />
@@ -304,6 +306,12 @@ function AppContent() {
         <LanguageMenu />
       </nav>
     </header>
+    {showWargamesNotice && <aside className="wargames-notice">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-9v.25" />
+      </svg>
+      <span><strong>{t('wargamesNoticeTitle')}</strong> {t('wargamesNoticeBody')}</span>
+    </aside>}
     <div id="page-scroll" className="page-scroll">
       <Routes location={{ ...location, pathname: basePath(location.pathname) }}><Route path="/" element={<Home {...session} />} />
         <Route path="/leaderboard" element={<Leaderboard />} />

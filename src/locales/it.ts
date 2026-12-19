@@ -529,6 +529,8 @@ export const messages = {
   seasonUnsubscribeDescription: "Non riceverai più questa notifica di inizio stagione.",
   seasonUnsubscribeAction: "Annulla notifica",
   seasonUnsubscribed: "La notifica è stata annullata.",
+  wargamesNoticeTitle: 'rbgs.io è pronto.',
+  wargamesNoticeBody: 'Potrai giocare quando Blizzard attiverà i wargame.',
   appName: "rbgs.io",
   languageLabel: "Lingua",
   backToTop: "Torna in alto",

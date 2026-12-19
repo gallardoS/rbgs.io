@@ -594,6 +594,8 @@ export const messages: Record<MessageKey, string> = {
   selectionConflict: "Tu selección o la temporada ha cambiado. Recarga la selección guardada antes de intentarlo de nuevo.",
   selectionReload: "Recargar selección guardada",
   charactersLocalSelection: 'Tu selección se recuerda en este navegador.',
+  wargamesNoticeTitle: 'rbgs.io está listo.',
+  wargamesNoticeBody: 'Podrás jugar cuando Blizzard active los wargames.',
   appName: 'rbgs.io',
   languageLabel: 'Idioma',
   backToTop: 'Volver arriba',
