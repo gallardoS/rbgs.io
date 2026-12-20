@@ -13,11 +13,19 @@ body { margin: 0; min-width: 320px; }
 a { color: #facc15; }
 .app-shell { height: 100dvh; display: flex; flex-direction: column; overflow: clip; }
 .app-shell > .header { flex-shrink: 0; }
-.wargames-notice { flex: none; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 11px 18px; background: #fde047; color: #151505; font-size: .875rem; line-height: 1.43; font-weight: 500; text-wrap: balance; }
+html[data-wargames-dismissed] .wargames-notice { display: none; }
+.wargames-notice { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 11px 60px; background: #fde047; color: #151505; font-size: .875rem; line-height: 1.43; font-weight: 500; text-wrap: balance; }
 .wargames-notice svg { flex: none; }
 .wargames-notice strong { font-weight: 800; }
+.wargames-notice .wargames-dismiss { position: absolute; right: max(16px, calc((100vw - 76rem) / 2)); width: 32px; min-height: 32px; padding: 0; border: 0; background: transparent; color: inherit; box-shadow: none; }
+.wargames-dismiss:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.wargames-dismiss:is(:hover, :focus-visible) svg { stroke-width: 3.6; }
+@media (prefers-reduced-motion: no-preference) {
+  .wargames-dismiss svg { transition: stroke-width 120ms ease; }
+}
 @media (max-width: 650px) {
-  .wargames-notice { padding: 10px 16px; font-size: .8125rem; line-height: 1.4; text-wrap: pretty; }
+  .wargames-notice .wargames-dismiss { right: 4px; width: 44px; min-height: 44px; }
+  .wargames-notice { min-height: 44px; padding: 10px 52px 10px 16px; font-size: .8125rem; line-height: 1.4; text-wrap: pretty; }
 }
 .home-page { height: 100%; }
 .page-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }

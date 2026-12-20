@@ -37,6 +37,13 @@ import { PlayActivityNotice } from './PlayActivityNotice';
 
 const showWargamesNotice = import.meta.env.VITE_WARGAMES_NOTICE !== 'false';
 
+function dismissWargamesNotice() {
+  document.documentElement.dataset.wargamesDismissed = 'true';
+  try {
+    localStorage.setItem('rbgs:wargames-notice', 'dismissed');
+  } catch { /* Keep it hidden for this visit even if storage is disabled. */ }
+}
+
 function useSession() {
   const navigate = useNavigate();
   const { language } = useLocale();
@@ -311,6 +318,11 @@ function AppContent() {
         <circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-9v.25" />
       </svg>
       <span><strong>{t('wargamesNoticeTitle')}</strong> {t('wargamesNoticeBody')}</span>
+      <button type="button" className="wargames-dismiss" aria-label={t('seasonClose')} onClick={dismissWargamesNotice}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <path d="M5 5l14 14M5 19L19 5" />
+        </svg>
+      </button>
     </aside>}
     <div id="page-scroll" className="page-scroll">
       <Routes location={{ ...location, pathname: basePath(location.pathname) }}><Route path="/" element={<Home {...session} />} />

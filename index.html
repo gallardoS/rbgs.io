@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="index, follow" />
+    <script>
+      // Hide dismissed notices before the prerendered page paints.
+      try {
+        if (localStorage.getItem('rbgs:wargames-notice') === 'dismissed') {
+          document.documentElement.dataset.wargamesDismissed = 'true';
+        }
+      } catch { /* Storage may be disabled. */ }
+    </script>
     <title>Rated Battlegrounds for WoW: Forever | rbgs.io</title>
     <meta name="description" content="rated battlegrounds for WoW: Forever, soloQ or Premade matchmaking, player ratings, and competitive seasons." />
     <meta property="og:title" content="Rated Battlegrounds for WoW: Forever | rbgs.io" />
