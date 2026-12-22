@@ -6,7 +6,7 @@ import { CaptainConsent } from './CaptainConsent';
 import { useFcIconPreference } from './fc-icon-preference';
 import { CharacterSelection } from './CharacterSelection';
 import { CompanionStatus } from './CompanionStatus';
-import { PlayerCardSkeleton, type Character } from './PlayerCard';
+import { PlayerCardSkeleton, characterRegion, type Character } from './PlayerCard';
 import { useLocale } from './locales';
 import type { MessageKey } from './locales/en';
 import './SeasonSelection.css';
@@ -21,7 +21,7 @@ import { usePremadeQueueSession, useSoloQueueSession } from './SoloQueueSession'
 import { SoloQueuePanel } from './SoloQueuePanel';
 
 type Selection = {
-  characterId: string; name: string; realm: string; source: 'DECLARED' | 'BLIZZARD_VERIFIED';
+  characterId: string; name: string; realm: string; region: 'EU' | 'NA'; source: 'DECLARED' | 'BLIZZARD_VERIFIED';
   ratingSubjectType: 'ACCOUNT' | 'CHARACTER'; ratingSubjectId: string; role: Role | null;
   captainConsent: boolean; version: number; validForSeason: boolean;
 };
@@ -43,7 +43,7 @@ function validSelection(value: unknown): value is Selection {
   if (!value || typeof value !== 'object') return false;
   const data = value as Selection;
   return typeof data.characterId === 'string' && typeof data.name === 'string'
-    && typeof data.realm === 'string' && Number.isInteger(data.version) && data.version >= 0
+    && (data.region === 'EU' || data.region === 'NA') && typeof data.realm === 'string' && Number.isInteger(data.version) && data.version >= 0
     && (data.role === null || ['FC', 'HEALER', 'DPS'].includes(data.role)) && typeof data.captainConsent === 'boolean'
     && ['DECLARED', 'BLIZZARD_VERIFIED'].includes(data.source)
     && ['ACCOUNT', 'CHARACTER'].includes(data.ratingSubjectType)
@@ -141,6 +141,7 @@ function SeasonSelectionContent({ accountId, lobby, onUnauthorized }: SeasonSele
   const canSave = !queueActive && !queueBusy && !loading && !saving && !contextStale && context?.season?.ratingSubjectType === 'ACCOUNT'
     && !!character && (premade || !!role) && !!companionDeviceId && error !== 'selectionConflict';
   const selectionDirty = contextStale || !context?.selection || !character || context.selection.name !== character.name
+    || context.selection.region !== characterRegion(character)
     || context.selection.realm !== (character.realm.name || character.realm.slug)
     || (!premade && (context.selection.role !== role || context.selection.captainConsent !== captainConsent));
   const selectionReady = !selectionDirty && lastSavedDevice.current === companionDeviceId;
@@ -225,7 +226,7 @@ function SeasonSelectionContent({ accountId, lobby, onUnauthorized }: SeasonSele
         body: JSON.stringify({
           seasonId: context.season.id, seasonVersion: context.season.version,
           expectedVersion: context.selection?.version ?? null,
-          declaration: { name: character.name, realm: character.realm.name || character.realm.slug },
+          declaration: { name: character.name, region: characterRegion(character), realm: character.realm.name || character.realm.slug },
           ...(!premade ? { role, captainConsent } : {}), companionDeviceId,
         }),
       });
@@ -280,7 +281,7 @@ function SeasonSelectionContent({ accountId, lobby, onUnauthorized }: SeasonSele
   useEffect(() => {
     if (!canSave || lobby.busy || selectionReady) return;
     const key = JSON.stringify([accountId, premade, context?.season, context?.selection?.version,
-      character?.name, character?.realm, premade ? null : role, premade ? null : captainConsent, companionDeviceId]);
+      character?.name, character?.realm, character?.namespace, premade ? null : role, premade ? null : captainConsent, companionDeviceId]);
     if (autoSaveAttempt.current === key) return;
     const timer = window.setTimeout(() => { autoSaveAttempt.current = key; void saveSelection(); }, 350);
     return () => window.clearTimeout(timer);

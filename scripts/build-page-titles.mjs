@@ -57,7 +57,7 @@ for (const language of languages) {
     .replace('content="index, follow"', 'content="noindex, follow"');
   await writeFile(new URL(`../dist${prefix}/profile-shell.html`, import.meta.url), shell);
   await appendFile(new URL('../dist/_redirects', import.meta.url),
-    `\n${prefix}/player/:region/:realm/:name ${prefix}/profile-shell 200\n`
+    `\n${prefix}/player/:region/:name ${prefix}/profile-shell 200\n${prefix}/player/:region/:realm/:name ${prefix}/profile-shell 200\n`
       + (publicLeaderboard ? `${prefix}/leaderboard/player ${prefix}/profile-shell 200\n` : ''));
   for (const route of internalRoutes) {
     const path = prefix + route;

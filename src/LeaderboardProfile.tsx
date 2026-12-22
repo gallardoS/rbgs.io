@@ -36,6 +36,7 @@ type Profile = {
   premade: QueueRating | null;
   matches: ProfileMatch[];
 };
+type ArmoryCharacter = Pick<Character, 'name' | 'level' | 'playable_class' | 'playable_race' | 'gender'> & { region: 'EU' | 'NA' };
 type SelectedCharacter = { name: string; realm: string; region: string; character: Character | null };
 
 const outcomes = { WIN: 'historyWin', LOSS: 'historyLoss', DRAW: 'historyDraw' } as const;
@@ -125,13 +126,14 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
   const navigate = useNavigate();
   const lobby = useLobbySession();
   const group = lobby?.group;
-  const namedPath = playerProfilePath(region, realm, name)?.toLowerCase();
+  const namedPath = playerProfilePath(region, name);
   // A character with no public rating can still be viewed by their current lobby.
   const lobbyMatches = namedPath && group?.members.filter(member =>
-    playerProfilePath(group.region, member.realm, member.characterName)?.toLowerCase() === namedPath);
+    playerProfilePath(group.region, member.characterName) === namedPath
+    && (!realm || member.realm?.toLowerCase() === realm.toLowerCase()));
   const lobbyMember = lobbyMatches && lobbyMatches.length === 1 ? lobbyMatches[0] : undefined;
-  const rosterCharacter = group && lobbyMember?.characterName && lobbyMember.realm ? {
-    name: lobbyMember.characterName, region: group.region, realm: lobbyMember.realm, character: lobbyMember.character ?? null,
+  const rosterCharacter = group && lobbyMember?.characterName ? {
+    name: lobbyMember.characterName, region: group.region, realm: lobbyMember.realm ?? "", character: lobbyMember.character ?? null,
   } : undefined;
   const season = params.get('season')?.toLowerCase() ?? '';
   const character = params.get('character') ?? '';
@@ -141,9 +143,9 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
       request.set('region', selected.region);
       request.set('realm', selected.realm);
       request.set('name', selected.name);
-    } else if (region && realm && name) {
+    } else if (region && name && namedPath) {
       request.set('region', region);
-      request.set('realm', realm);
+      if (realm) request.set('realm', realm);
       request.set('name', name);
     } else if (season && uuid.test(character)) {
       request.set('character', character);
@@ -154,15 +156,48 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
   const query = request.toString();
   const [loaded, setLoaded] = useState<{ identity: string; query: string; profile: Profile }>();
   const [failedQuery, setFailedQuery] = useState('');
+  const [unratedQuery, setUnratedQuery] = useState('');
   const [publicSeasons, setPublicSeasons] = useState<Season[]>();
   const preseason = publicSeasons?.find(option => option.id === preseasonId);
   const profile = loaded?.query === query && failedQuery !== query ? loaded.profile : undefined;
   const lastProfile = loaded?.identity === identity ? loaded.profile : undefined;
-  const isLoading = !!query && !profile && failedQuery !== query;
+  const armoryQuery = namedPath && region && name && !selected && !rosterCharacter
+    && (!query || failedQuery === query) && !lobby?.loading
+    ? new URLSearchParams({ region, name }).toString() : '';
+  const [armoryResult, setArmoryResult] = useState<{ query: string; character?: ArmoryCharacter }>();
+  const armory = armoryResult?.query === armoryQuery ? armoryResult.character : undefined;
+  const loadingArmory = !!armoryQuery && armoryResult?.query !== armoryQuery;
+
+  useEffect(() => {
+    if (!armoryQuery) return;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setArmoryResult({ query: armoryQuery });
+    }, 15000);
+    async function load() {
+      try {
+        const response = await fetch('/api/v1/characters/public?' + armoryQuery, { signal: controller.signal });
+        if (!response.ok) throw Error();
+        const character: ArmoryCharacter = await response.json();
+        if (typeof character.name !== 'string' || playerProfilePath(character.region, character.name) !== namedPath
+          || !Number.isSafeInteger(character.level)) throw Error();
+        if (!controller.signal.aborted) setArmoryResult({ query: armoryQuery, character });
+      } catch {
+        if (!controller.signal.aborted) setArmoryResult({ query: armoryQuery });
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    }
+    void load();
+    return () => { controller.abort(); window.clearTimeout(timeout); };
+  }, [armoryQuery, namedPath]);
+
+  const isLoading = loadingArmory || !!query && !profile && failedQuery !== query;
   const isWaitingForLobby = !!namedPath && lobby?.loading;
   const loadMessage = isLoading ? 'leaderboardProfileLoading'
-    : query && !profile && (!(selected || rosterCharacter) || !!season && season !== preseason?.id)
-      ? 'leaderboardProfileUnavailable' : 'leaderboardProfileNoRating';
+    : query && failedQuery === query && unratedQuery !== query
+      ? 'leaderboardLoadError' : 'leaderboardProfileNoRating';
   const requestedQueue = params.get('queue');
   const queue = requestedQueue === 'premade' || (!requestedQueue && !profile?.solo && profile?.premade) ? 'premade' : 'solo';
 
@@ -181,6 +216,7 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
   useEffect(() => {
     if (!query) return;
     setFailedQuery('');
+    setUnratedQuery('');
     const controller = new AbortController();
     const timeout = window.setTimeout(() => {
       setFailedQuery(query);
@@ -189,6 +225,7 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
     async function load() {
       try {
         const response = await fetch(standingsApi + '/profile?' + query, { signal: controller.signal, cache: 'no-store' });
+        if (response.status === 404 && !controller.signal.aborted) setUnratedQuery(query);
         if (!response.ok) throw Error();
         const payload: unknown = await response.json();
         if (!validProfile(payload, season)) throw Error();
@@ -207,12 +244,12 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   const bannerProfile = profile ?? lastProfile;
   const bannerSelection = selected ?? (bannerProfile ? undefined : rosterCharacter);
-  const bannerCharacter = bannerSelection ? { ...bannerSelection.character, name: bannerSelection.name } : bannerProfile && {
+  const bannerCharacter = bannerSelection ? { ...bannerSelection.character, name: bannerSelection.name } : bannerProfile ? {
     name: bannerProfile.name,
     playable_class: playableClassFromToken(bannerProfile.appearance.characterClass),
     playable_race: bannerProfile.appearance.race ? { name: bannerProfile.appearance.race } : undefined,
     gender: { type: bannerProfile.appearance.gender },
-  };
+  } : armory;
   const ratedSeasons = bannerProfile?.seasons ?? (bannerProfile ? [bannerProfile.season] : []);
   const availableSeasons = preseason && !ratedSeasons.some(option => option.id === preseason.id)
     ? [...ratedSeasons, preseason] : ratedSeasons;
@@ -226,7 +263,7 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
       <p role="status">{t(isLoading || isWaitingForLobby ? 'leaderboardProfileLoading' : 'leaderboardProfileUnavailable')}</p>
     </> : <>
       <ProfileBanner key={query} character={bannerCharacter} ownerAvatar={!!bannerSelection}
-        region={bannerSelection?.region ?? bannerProfile?.appearance.region ?? ''} realm={bannerSelection?.realm ?? bannerProfile?.realm ?? ''} profile={profile} />
+        region={bannerSelection?.region ?? bannerProfile?.appearance.region ?? armory?.region ?? ''} realm={bannerSelection?.realm ?? bannerProfile?.realm ?? (armory ? 'Forever' : '')} profile={profile} />
       {(availableSeasons.length > 0 || upcomingSeason) && <div className="leaderboard-profile-season">
         <SeasonPicker seasons={availableSeasons} selected={selectedSeason} upcoming={upcomingSeason}
           onChange={id => {
@@ -308,7 +345,8 @@ function ProfileBanner({ character, region, realm, profile, ownerAvatar }: {
 }) {
   const { t } = useLocale();
   region = region === 'US' ? 'NA' : region;
-  const appearance = [character.playable_class?.name, region, character.playable_race?.name].filter(Boolean).join(' · ');
+  const appearance = [character.playable_class?.name, region, character.playable_race?.name,
+    character.level && `${t('charactersLevel')} ${character.level}`].filter(Boolean).join(' · ');
   const games = (profile?.solo?.games ?? 0) + (profile?.premade?.games ?? 0);
   const wins = (profile?.solo?.wins ?? 0) + (profile?.premade?.wins ?? 0);
   return <header className="leaderboard-profile-banner">

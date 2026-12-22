@@ -1,5 +1,7 @@
-export function playerProfilePath(region?: string | null, realm?: string | null, name?: string | null) {
-  if (!region || !realm || !name
-    || [region, realm, name].some(segment => !segment.trim() || segment === '.' || segment === '..' || /[%/\\]/.test(segment))) return;
-  return '/player/' + [region.toLowerCase(), realm, name].map(encodeURIComponent).join('/');
+export function playerProfilePath(region?: string | null, name?: string | null) {
+  const slug = name?.trim().toLowerCase().replace(/\s+/g, '-');
+  if (!region || !/^(eu|na|us)$/i.test(region) || !slug
+    || slug === '.' || slug === '..' || /[%/\\]/.test(slug)) return;
+  const area = region.toLowerCase() === 'eu' ? 'eu' : 'na';
+  return `/player/${area}/${encodeURIComponent(slug)}`;
 }

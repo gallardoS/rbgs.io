@@ -24,7 +24,7 @@ async function persistChoice(choice: Choice, signal: AbortSignal) {
 
 export function CharacterSelection({ accountId, onChange, preferred, disabled = false, small = false, smallFooter, previewHeaderIcon, dialogOnly = false, onPickerClose, onUnauthorized }: {
   accountId: string; onChange?: (character: Character | null) => void;
-  preferred?: { name: string; realm: string }; disabled?: boolean; small?: boolean; smallFooter?: ReactNode; previewHeaderIcon?: ReactNode;
+  preferred?: { name: string; realm: string; region: 'EU' | 'NA' }; disabled?: boolean; small?: boolean; smallFooter?: ReactNode; previewHeaderIcon?: ReactNode;
   dialogOnly?: boolean; onPickerClose?: () => void; onUnauthorized?: () => void;
 }) {
   const { t } = useLocale();
@@ -94,6 +94,7 @@ export function CharacterSelection({ accountId, onChange, preferred, disabled = 
         if (controller.signal.aborted) return;
         setCharacters(choices);
         const matching = choices.filter(choice => choice.character.name === preferredChoice.current?.name
+          && characterRegion(choice.character) === preferredChoice.current?.region
           && (choice.character.realm.name || choice.character.realm.slug) === preferredChoice.current?.realm);
         let chosen = saved ? choices.find(choice => sameReference(choice.reference, saved)) : undefined;
         chosen ??= matching.length === 1 ? matching[0] : undefined;

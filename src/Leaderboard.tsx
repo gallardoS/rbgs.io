@@ -143,7 +143,7 @@ function StandingIdentity({ player }: { player: Entry }) {
 function playerProfileHref(player: Entry, queue: Queue, season?: string | null) {
   if (!season || !player.profileRef) return undefined;
   const params = new URLSearchParams({ season, queue });
-  const path = player.uniqueName && playerProfilePath(player.region, player.realm, player.name);
+  const path = player.uniqueName && playerProfilePath(player.region, player.name);
   if (path) return path + '?' + params;
   params.set('character', player.profileRef);
   return '/leaderboard/player?' + params;

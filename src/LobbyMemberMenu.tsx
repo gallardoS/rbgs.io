@@ -13,7 +13,7 @@ export function LobbyMemberMenu({ id, anchorRef, member, lobby, onOpenChange }: 
   const { t } = useLocale();
   const { formatBattleTag } = usePrivacy();
   const memberName = member.characterName ?? formatBattleTag(member.displayName, member.accountId === lobby.accountId ? 'own' : 'others');
-  const profilePath = playerProfilePath(lobby.group?.region, member.realm, member.characterName);
+  const profilePath = playerProfilePath(lobby.group?.region, member.characterName);
   const titleId = useId();
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
