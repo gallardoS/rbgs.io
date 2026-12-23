@@ -578,7 +578,7 @@ export const messages = {
   leaderboardProfileStart: "Inizio stagione",
   leaderboardMatchDate: "Data",
   leaderboardSeason: "Stagione",
-  playerSearching: 'Ricerca in EU e NA…',
+  playerSearching: 'Ricerca...',
   playerSearchError: 'Ricerca non disponibile',
   leaderboardSearchName: "Cerca giocatore",
   leaderboardAccountSeason: "Stagione provvisoria per account",
