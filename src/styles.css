@@ -123,6 +123,9 @@ p { color: #b5b5ab; font-size: 1.125rem; line-height: 1.6; }
 .account-menu > div { position: absolute; right: 0; top: calc(100% + 1rem); min-width: 10rem; padding: 1rem; background: #151817; border: 1px solid #ffffff26; border-radius: .6rem; display: grid; gap: 1rem; }
 .account-menu button { min-height: 36px; padding: .4rem; font-size: .8rem; }
 .footer { display: flex; justify-content: space-between; gap: 1rem; padding: 1.5rem max(1.5rem, calc((100vw - 76rem) / 2)); border-top: 1px solid #ffffff0a; color: #a4a49a; font-size: .8rem; }
+.home-page + .footer { --footer-control-space: max(calc((100vw - 76rem) / 2), 5.25rem); }
+body:has(.season-widget) .home-page + .footer { padding-left: var(--footer-control-space); }
+body:not(:has(.season-widget)) .home-page + .footer { padding-right: var(--footer-control-space); }
 .footer a { color: #a4a49a; text-decoration: none; }
 .info-page { min-height: calc(100svh - 160px); }
 .page-introduction { max-width: 44rem; margin-bottom: 3rem; }
