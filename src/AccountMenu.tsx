@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from './LocalizedLink';
+import { playerProfilePath } from './player-profile-path';
 import { useLocale } from './locales';
 import { usePrivacy } from './Privacy';
 import { CharacterAvatar, type Character } from './PlayerCard';
@@ -20,7 +21,9 @@ export function AccountMenu({ accountId, displayName, onLogout }: {
   const accountName = formatBattleTag(displayName, 'own');
   const menu = useRef<HTMLDetailsElement>(null);
   const [open, setOpen] = useState(false);
-  const [character, setCharacter] = useState<Character | null>(null);
+  const [selection, setSelection] = useState<{ region: string; name: string; character?: Character | null } | null>(null);
+  const character = selection?.character;
+  const profilePath = playerProfilePath(selection?.region, selection?.name);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -32,13 +35,12 @@ export function AccountMenu({ accountId, displayName, onLogout }: {
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
-    setLoading(true); setFailed(false);
+    setLoading(true); setFailed(false); setSelection(null);
     fetch('/api/v1/me/play-character', { credentials: 'same-origin', cache: 'no-store', signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error('Character unavailable');
         const text = await response.text();
-        const selected = text ? JSON.parse(text) as { character?: Character | null } | null : null;
-        if (!controller.signal.aborted) setCharacter(selected?.character ?? null);
+        if (!controller.signal.aborted) setSelection(text ? JSON.parse(text) : null);
       })
       .catch(() => { if (!controller.signal.aborted) setFailed(true); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
@@ -73,7 +75,11 @@ export function AccountMenu({ accountId, displayName, onLogout }: {
           </>}
       </div>
       <div className="account-menu-links">
-        <Link className="account-menu-item" to="/account"><MenuIcon>{profileIcon}</MenuIcon><span>{t('navigationProfile')}</span></Link>
+        {loading || failed
+          ? <button type="button" className="account-menu-item" disabled><MenuIcon>{profileIcon}</MenuIcon><span>{t('navigationProfile')}</span></button>
+          : <Link className="account-menu-item" to={profilePath ?? '/play'} onClick={() => { if (menu.current) menu.current.open = false; }}>
+            <MenuIcon>{profileIcon}</MenuIcon><span>{t('navigationProfile')}</span>
+          </Link>}
         <Link className="account-menu-item" to="/match-history"><MenuIcon><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7M12 7v5l3 2" /></MenuIcon><span>{t('navigationHistory')}</span></Link>
         <button type="button" className="account-menu-item" disabled>
           <MenuIcon><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="M6 15h5m3-5h4m-4 4h4" /></MenuIcon>
@@ -91,7 +97,7 @@ export function AccountMenu({ accountId, displayName, onLogout }: {
     </div>
   </details>
     {pickerOpen && <CharacterSelection accountId={accountId} dialogOnly disabled={selectionLocked}
-      onChange={value => { if (value) setCharacter(value); }} onPickerClose={() => {
+      onPickerClose={() => {
         setPickerOpen(false);
         if (menu.current) menu.current.open = true;
         avatarButton.current?.focus();
