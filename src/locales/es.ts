@@ -643,6 +643,8 @@ export const messages: Record<MessageKey, string> = {
   leaderboardProfileStart: "Inicio de temporada",
   leaderboardMatchDate: "Fecha",
   leaderboardSeason: "Temporada",
+  playerSearching: 'Buscando en EU y NA…',
+  playerSearchError: 'Búsqueda no disponible',
   leaderboardSearchName: "Buscar jugador",
   leaderboardAccountSeason: "Temporada provisional por cuenta",
   leaderboardCharacterSeason: "Temporada por personaje",

@@ -578,6 +578,8 @@ export const messages = {
   leaderboardProfileStart: "Начало сезона",
   leaderboardMatchDate: "Дата",
   leaderboardSeason: "Сезон",
+  playerSearching: 'Ищем в EU и NA…',
+  playerSearchError: 'Поиск недоступен',
   leaderboardSearchName: "Поиск игрока",
   leaderboardAccountSeason: "Предварительный сезон для учётных записей",
   leaderboardCharacterSeason: "Сезон для персонажей",

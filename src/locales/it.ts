@@ -578,6 +578,8 @@ export const messages = {
   leaderboardProfileStart: "Inizio stagione",
   leaderboardMatchDate: "Data",
   leaderboardSeason: "Stagione",
+  playerSearching: 'Ricerca in EU e NA…',
+  playerSearchError: 'Ricerca non disponibile',
   leaderboardSearchName: "Cerca giocatore",
   leaderboardAccountSeason: "Stagione provvisoria per account",
   leaderboardCharacterSeason: "Stagione per personaggio",

@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Link, NavLink } from './LocalizedLink';
+import { PlayerLookup } from './PlayerLookup';
 import { basePath, languages, languageLocales, localizedPath } from './locale-routing';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from './locales';
@@ -295,6 +296,7 @@ function AppContent() {
   }, [location.pathname, location.hash]);
   return <AvatarPreferenceProvider key={session.profile?.id ?? "anonymous"} accountId={session.profile?.id ?? null}><AuthenticatedSoloQueue accountId={session.profile?.id ?? null}><AuthenticatedPremadeQueue accountId={session.profile?.id ?? null}><AuthenticatedLobby accountId={session.profile?.id ?? null}><div className="app-shell">
     <header className="header"><Link className="brand" to="/">{t('appName')}</Link>
+      <PlayerLookup key={location.pathname} onFocus={() => setMenuOpen(false)} />
       <button type="button" className="menu-toggle" aria-label={t('navigationMenu')} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(open => !open)}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
           {menuOpen ? <path d="m6 6 12 12M6 18 18 6" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
@@ -306,6 +308,7 @@ function AppContent() {
         <Link to="/#how-it-works">{t('navigationGuide')}</Link>
         <a className="nav-community" href="https://discord.gg/RfBgfszUPM" target="_blank" rel="noopener noreferrer">{t('navigationCommunity')}<img src="/external-link.svg" width="14" height="14" alt="" aria-hidden="true" /></a>
         {(session.profile?.role === 'MODERATOR' || session.profile?.role === 'ADMIN') && <NavLink className="nav-moderator" to="/moderator">{t('navigationModerator')}</NavLink>}
+        <PlayerLookup key={location.pathname} />
         <NavLink className="nav-play" to="/play" onClick={event => { if (session.profile && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) openSeasonNotice(); }}>{t('navigationPlay')}</NavLink>
         {session.loading ? <span role="status">{t('authChecking')}</span> : session.profile
           ? <AccountMenu key={`${session.profile.id}:${location.pathname}`} accountId={session.profile.id} displayName={session.profile.displayName} onLogout={session.logout} />
