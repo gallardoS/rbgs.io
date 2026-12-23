@@ -36,7 +36,7 @@ type Profile = {
   premade: QueueRating | null;
   matches: ProfileMatch[];
 };
-type ArmoryCharacter = Pick<Character, 'name' | 'level' | 'playable_class' | 'playable_race' | 'gender'> & { region: 'EU' | 'NA' };
+type ArmoryCharacter = Pick<Character, 'name' | 'level' | 'playable_class' | 'playable_race' | 'gender' | 'avatarHdUrl' | 'avatarSdUrl'> & { region: 'EU' | 'NA' };
 type SelectedCharacter = { name: string; realm: string; region: string; character: Character | null };
 
 const outcomes = { WIN: 'historyWin', LOSS: 'historyLoss', DRAW: 'historyDraw' } as const;
@@ -161,12 +161,15 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
   const preseason = publicSeasons?.find(option => option.id === preseasonId);
   const profile = loaded?.query === query && failedQuery !== query ? loaded.profile : undefined;
   const lastProfile = loaded?.identity === identity ? loaded.profile : undefined;
-  const armoryQuery = namedPath && region && name && !selected && !rosterCharacter
-    && (!query || failedQuery === query) && !lobby?.loading
-    ? new URLSearchParams({ region, name }).toString() : '';
+  const bannerProfile = profile ?? lastProfile;
+  const armoryRegion = bannerProfile?.appearance.region ?? region;
+  const armoryName = bannerProfile?.name ?? name;
+  const armoryPath = bannerProfile ? playerProfilePath(armoryRegion, armoryName) : namedPath;
+  const armoryQuery = armoryPath && armoryRegion && armoryName && !selected && !lobby?.loading
+    ? new URLSearchParams({ region: armoryRegion, name: armoryName }).toString() : '';
   const [armoryResult, setArmoryResult] = useState<{ query: string; character?: ArmoryCharacter }>();
   const armory = armoryResult?.query === armoryQuery ? armoryResult.character : undefined;
-  const loadingArmory = !!armoryQuery && armoryResult?.query !== armoryQuery;
+  const loadingArmory = !profile && !rosterCharacter && !!armoryQuery && armoryResult?.query !== armoryQuery;
 
   useEffect(() => {
     if (!armoryQuery) return;
@@ -180,7 +183,7 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
         const response = await fetch('/api/v1/characters/public?' + armoryQuery, { signal: controller.signal });
         if (!response.ok) throw Error();
         const character: ArmoryCharacter = await response.json();
-        if (typeof character.name !== 'string' || playerProfilePath(character.region, character.name) !== namedPath
+        if (typeof character.name !== 'string' || playerProfilePath(character.region, character.name) !== armoryPath
           || !Number.isSafeInteger(character.level)) throw Error();
         if (!controller.signal.aborted) setArmoryResult({ query: armoryQuery, character });
       } catch {
@@ -191,7 +194,7 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
     }
     void load();
     return () => { controller.abort(); window.clearTimeout(timeout); };
-  }, [armoryQuery, namedPath]);
+  }, [armoryQuery, armoryPath]);
 
   const isLoading = loadingArmory || !!query && !profile && failedQuery !== query;
   const isWaitingForLobby = !!namedPath && lobby?.loading;
@@ -242,10 +245,11 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
 
   const locale = languageLocales[language];
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
-  const bannerProfile = profile ?? lastProfile;
-  const bannerSelection = selected ?? (bannerProfile ? undefined : rosterCharacter);
+  const bannerSelection = selected ?? (bannerProfile || armory ? undefined : rosterCharacter);
   const bannerCharacter = bannerSelection ? { ...bannerSelection.character, name: bannerSelection.name } : bannerProfile ? {
     name: bannerProfile.name,
+    avatarHdUrl: armory?.avatarHdUrl,
+    avatarSdUrl: armory?.avatarSdUrl,
     playable_class: playableClassFromToken(bannerProfile.appearance.characterClass),
     playable_race: bannerProfile.appearance.race ? { name: bannerProfile.appearance.race } : undefined,
     gender: { type: bannerProfile.appearance.gender },
