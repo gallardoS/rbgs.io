@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useLocale } from './locales';
 import { localizedPath } from './locale-routing';
@@ -10,13 +11,14 @@ import './PlayerLookup.css';
 type Suggestion = { name: string; region: 'EU' | 'NA'; level: number; characterClass: string };
 type Results = { characters: Suggestion[]; unavailableRegions: string[] };
 
-export function PlayerLookup({ onFocus }: { onFocus?: () => void }) {
+export function PlayerLookup({ compact = false, onFocus }: { compact?: boolean; onFocus?: () => void }) {
   const { t, language } = useLocale();
   const navigate = useNavigate();
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   const [active, setActive] = useState(-1);
   const [result, setResult] = useState<{ query: string; data?: Results }>();
   const query = text.trim().toLowerCase().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
@@ -26,6 +28,7 @@ export function PlayerLookup({ onFocus }: { onFocus?: () => void }) {
   const rows = data?.characters ?? [];
   const label = t('leaderboardSearchName');
 
+  const buttonLabel = compact && open ? t('charactersClose') : label;
 
   useEffect(() => {
     if (!visible) return;
@@ -53,7 +56,7 @@ export function PlayerLookup({ onFocus }: { onFocus?: () => void }) {
   function close() { setOpen(false); setActive(-1); }
   function finish() { close(); setText(''); }
 
-  return <form className="nav-player-search" role="search" aria-label={label} onFocus={onFocus}
+  return <form className={compact && !open ? 'nav-player-search is-compact' : 'nav-player-search'} role="search" aria-label={label} onFocus={onFocus}
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}
     onSubmit={event => {
       event.preventDefault();
@@ -64,23 +67,32 @@ export function PlayerLookup({ onFocus }: { onFocus?: () => void }) {
       const path = playerProfilePath(choice.region, choice.name);
       if (path) { navigate(localizedPath(path, language)); finish(); }
     }}>
-    <input ref={input} type="search" role="combobox" autoComplete="off" spellCheck={false} maxLength={100}
+    <input hidden={compact && !open} ref={input} type="search" role="combobox" autoComplete="off" spellCheck={false} maxLength={100}
       aria-expanded={visible} aria-controls={visible ? listId : undefined} aria-autocomplete="list"
       aria-activedescendant={visible && rows[active] ? listId + '-' + active : undefined}
       aria-label={label} placeholder={label} value={text} onFocus={() => setOpen(true)}
       onChange={event => { setText(event.target.value); setActive(-1); setOpen(true); }}
       onKeyDown={event => {
         if (event.nativeEvent.isComposing) return;
-        if (event.key === 'Escape') { event.preventDefault(); close(); }
+        if (event.key === 'Escape') { event.preventDefault(); close(); if (compact) toggle.current?.focus(); }
         if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
         event.preventDefault();
         setOpen(true);
         if (!rows.length) return;
         setActive(event.key === 'ArrowDown' ? (active + 1) % rows.length : active <= 0 ? rows.length - 1 : active - 1);
       }} />
-    <button type="submit" aria-label={label} title={label}>
+    <button ref={toggle} type={compact ? 'button' : 'submit'} aria-label={buttonLabel} title={buttonLabel}
+      aria-expanded={compact ? open : undefined}
+      onMouseDown={event => { if (compact) event.preventDefault(); }}
+      onClick={compact ? () => {
+        if (open) { finish(); toggle.current?.focus(); return; }
+        // Reveal and focus in the same tap so mobile browsers open the keyboard.
+        flushSync(() => setOpen(true));
+        input.current?.focus();
+      } : undefined}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-        <circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" />
+        {compact && open ? <path d="M6 6l12 12M6 18 18 6" />
+          : <><circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" /></>}
       </svg>
     </button>
     {visible && <div className="player-suggestions">

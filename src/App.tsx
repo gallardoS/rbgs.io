@@ -296,7 +296,7 @@ function AppContent() {
   }, [location.pathname, location.hash]);
   return <AvatarPreferenceProvider key={session.profile?.id ?? "anonymous"} accountId={session.profile?.id ?? null}><AuthenticatedSoloQueue accountId={session.profile?.id ?? null}><AuthenticatedPremadeQueue accountId={session.profile?.id ?? null}><AuthenticatedLobby accountId={session.profile?.id ?? null}><div className="app-shell">
     <header className="header"><Link className="brand" to="/">{t('appName')}</Link>
-      <PlayerLookup key={location.pathname} onFocus={() => setMenuOpen(false)} />
+      <PlayerLookup compact key={location.pathname} onFocus={() => setMenuOpen(false)} />
       <button type="button" className="menu-toggle" aria-label={t('navigationMenu')} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(open => !open)}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
           {menuOpen ? <path d="m6 6 12 12M6 18 18 6" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
