@@ -30,7 +30,8 @@ html[data-wargames-dismissed] .wargames-notice { display: none; }
 .page-scroll:has(> .home-page) { container-type: size; }
 .page-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .back-to-top, .standings-page-button { width: 48px; min-height: 48px; padding: 0; border-radius: 50%; color: #facc15; background: #151817f5; box-shadow: 0 4px 24px #0006; }
-.back-to-top { position: fixed; right: max(1.25rem, env(safe-area-inset-right)); bottom: max(1.25rem, env(safe-area-inset-bottom)); z-index: 15; }
+.back-to-top-anchor { position: sticky; bottom: 0; height: 0; z-index: 15; }
+.back-to-top { position: absolute; right: max(1.25rem, env(safe-area-inset-right)); bottom: max(1.25rem, env(safe-area-inset-bottom)); }
 .header { position: sticky; top: 0; background: #070808f5; backdrop-filter: blur(12px); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 84px; padding: 1.25rem max(1.5rem, calc((100vw - 76rem) / 2)); border-bottom: 1px solid #ffffff0a; }
 .brand { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #fafaf6; font-weight: 800; font-size: 1.25rem; line-height: 1.2; letter-spacing: -.06em; text-decoration: none; white-space: nowrap; }
 nav { display: flex; gap: 1.75rem; }
@@ -123,9 +124,6 @@ p { color: #b5b5ab; font-size: 1.125rem; line-height: 1.6; }
 .account-menu > div { position: absolute; right: 0; top: calc(100% + 1rem); min-width: 10rem; padding: 1rem; background: #151817; border: 1px solid #ffffff26; border-radius: .6rem; display: grid; gap: 1rem; }
 .account-menu button { min-height: 36px; padding: .4rem; font-size: .8rem; }
 .footer { display: flex; justify-content: space-between; gap: 1rem; padding: 1.5rem max(1.5rem, calc((100vw - 76rem) / 2)); border-top: 1px solid #ffffff0a; color: #a4a49a; font-size: .8rem; }
-.home-page + .footer { --footer-control-space: max(calc((100vw - 76rem) / 2), 5.25rem); }
-body:has(.season-widget) .home-page + .footer { padding-left: var(--footer-control-space); }
-body:not(:has(.season-widget)) .home-page + .footer { padding-right: var(--footer-control-space); }
 .footer a { color: #a4a49a; text-decoration: none; }
 .info-page { min-height: calc(100svh - 160px); }
 .page-introduction { max-width: 44rem; margin-bottom: 3rem; }
