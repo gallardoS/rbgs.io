@@ -1,6 +1,5 @@
 import { useEffect, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Link } from './LocalizedLink';
 import { useLocale } from './locales';
 import { languageLocales, localizedPath } from './locale-routing';
 import { CharacterAvatar, CharacterIcons, PlayerCard, playableClassFromToken, type Character } from './PlayerCard';
@@ -37,7 +36,6 @@ type Profile = {
   matches: ProfileMatch[];
 };
 type ArmoryCharacter = Pick<Character, 'name' | 'level' | 'playable_class' | 'playable_race' | 'gender' | 'avatarHdUrl' | 'avatarSdUrl'> & { region: 'EU' | 'NA' };
-type SelectedCharacter = { name: string; realm: string; region: string; character: Character | null };
 
 const outcomes = { WIN: 'historyWin', LOSS: 'historyLoss', DRAW: 'historyDraw' } as const;
 const queues = { SOLO: 'soloHeading', PREMADE: 'premadeHeading' } as const;
@@ -75,50 +73,7 @@ function validProfile(value: unknown, season: string): value is Profile {
       && Number.isSafeInteger(match.rating) && match.rating >= 0);
 }
 
-export function MyProfile({ accountId }: { accountId: string }) {
-  const { t } = useLocale();
-  const [selected, setSelected] = useState<SelectedCharacter | null>();
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let request: AbortController;
-    async function load() {
-      request?.abort();
-      const controller = new AbortController();
-      request = controller;
-      setSelected(undefined);
-      setFailed(false);
-      try {
-        const response = await fetch('/api/v1/me/play-character', { cache: 'no-store', signal: controller.signal });
-        if (!response.ok) throw new Error();
-        const body = await response.text();
-        const selection: SelectedCharacter | null = body ? JSON.parse(body) : null;
-        if (!controller.signal.aborted) setSelected(selection?.character?.level === 60 ? selection : null);
-      } catch {
-        if (!controller.signal.aborted) setFailed(true);
-      }
-    }
-    const change = (event: Event) => {
-      if ((event as CustomEvent<{ accountId: string }>).detail?.accountId === accountId) void load();
-    };
-    void load();
-    window.addEventListener('rbgs-play-character-selected', change);
-    return () => {
-      request.abort();
-      window.removeEventListener('rbgs-play-character-selected', change);
-    };
-  }, [accountId]);
-
-  if (selected) return <LeaderboardProfile selected={selected} />;
-  return <main className="content info-page">
-    <h1>{t('navigationProfile')}</h1>
-    {failed ? <p role="alert">{t('charactersError')}</p>
-      : selected === undefined ? <p role="status">{t('charactersLoading')}</p>
-      : <Link className="button" to="/play">{t('playChooseCharacter')}</Link>}
-  </main>;
-}
-
-export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter }) {
+export function LeaderboardProfile() {
   const { t, language } = useLocale();
   const [params] = useSearchParams();
   const { region, realm, name } = useParams();
@@ -139,11 +94,7 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
   const character = params.get('character') ?? '';
   const request = new URLSearchParams();
   if (standingsEnabled && (!season || uuid.test(season))) {
-    if (selected) {
-      request.set('region', selected.region);
-      request.set('realm', selected.realm);
-      request.set('name', selected.name);
-    } else if (region && name && namedPath) {
+    if (region && name && namedPath) {
       request.set('region', region);
       if (realm) request.set('realm', realm);
       request.set('name', name);
@@ -165,7 +116,7 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
   const armoryRegion = bannerProfile?.appearance.region ?? region;
   const armoryName = bannerProfile?.name ?? name;
   const armoryPath = bannerProfile ? playerProfilePath(armoryRegion, armoryName) : namedPath;
-  const armoryQuery = armoryPath && armoryRegion && armoryName && !selected && !lobby?.loading
+  const armoryQuery = armoryPath && armoryRegion && armoryName && !lobby?.loading
     ? new URLSearchParams({ region: armoryRegion, name: armoryName }).toString() : '';
   const [armoryResult, setArmoryResult] = useState<{ query: string; character?: ArmoryCharacter }>();
   const armory = armoryResult?.query === armoryQuery ? armoryResult.character : undefined;
@@ -245,7 +196,7 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
 
   const locale = languageLocales[language];
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
-  const bannerSelection = selected ?? (bannerProfile || armory ? undefined : rosterCharacter);
+  const bannerSelection = bannerProfile || armory ? undefined : rosterCharacter;
   const bannerCharacter = bannerSelection ? { ...bannerSelection.character, name: bannerSelection.name } : bannerProfile ? {
     name: bannerProfile.name,
     avatarHdUrl: armory?.avatarHdUrl,
@@ -262,7 +213,7 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
   const selectedRating = profile?.[queue];
   const recentMatches = profile?.matches.filter(match => match.queue === (queue === 'solo' ? 'SOLO' : 'PREMADE')) ?? [];
   return <main className="content leaderboard-page info-page leaderboard-player-profile">
-    {!bannerCharacter || (!selected && !rosterCharacter && !armory) ? <>
+    {!bannerCharacter || (!rosterCharacter && !armory) ? <>
       <h1>{t('leaderboardViewProfile')}</h1>
       <p role="status">{t(isLoading || isWaitingForLobby ? 'leaderboardProfileLoading' : 'leaderboardProfileUnavailable')}</p>
     </> : <>

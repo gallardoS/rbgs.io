@@ -10,7 +10,8 @@ import GradualBlur from './GradualBlur';
 import { HeroCopy } from './HeroCopy';
 import { Leaderboard } from './Leaderboard';
 import { standingsEnabled } from './leaderboard-config';
-import { LeaderboardProfile, MyProfile } from './LeaderboardProfile';
+import { LeaderboardProfile } from './LeaderboardProfile';
+import { playerProfilePath } from './player-profile-path';
 import { MatchJourney } from './MatchJourney';
 import { BrandText } from './BrandText';
 import { BackToTop } from './BackToTop';
@@ -237,7 +238,6 @@ function AppContent() {
     const isPlayerProfile = /^\/player\/[^/]+\/(?:[^/]+\/)?[^/]+$/.test(basePath(pathname))
       || (standingsEnabled && basePath(pathname) === '/leaderboard/player');
     const title = isPlayerProfile ? `${t('leaderboardViewProfile')} | rbgs.io`
-      : basePath(pathname) === '/account' ? `${t('navigationProfile')} | rbgs.io`
       : basePath(pathname) === '/match-history' ? `${t('navigationHistory')} | rbgs.io`
       : isKnownRoute ? pageTitles[pathname as keyof typeof pageTitles] ?? pageTitles[homepage] : `${t('notFoundHeading')} | rbgs.io`;
     document.title = title;
@@ -350,12 +350,9 @@ function AppContent() {
         </div><Link className="button" to="/#how-it-works">{t('navigationGuide')}</Link></InfoPage>} />
         <Route path="/how-it-works" element={<Navigate to={`${localizedPath('/', language)}#how-it-works`} replace />} />
         <Route path="/play" element={<PlayPage {...session} />} />
-        <Route path="/account" element={session.profile
-          ? <MyProfile key={session.profile.id} accountId={session.profile.id} />
-          : <InfoPage heading="navigationProfile">
-            {session.loading ? <p role="status">{t('authChecking')}</p> : <BattleNetLoginButton />}
-            {session.authError && <p role="alert">{t('authError')}</p>}
-          </InfoPage>} />
+        <Route path="/account" element={session.loading ? null : session.profile
+          ? <AccountRedirect key={session.profile.id} />
+          : <Navigate to={localizedPath('/', language)} replace />} />
         <Route path="/match-history" element={session.profile
           ? <MatchHistory key={session.profile.id} />
           : <InfoPage heading="navigationHistory" introduction="historyIntro"><p role={session.authError ? 'alert' : 'status'}>{t(session.loading ? 'authChecking' : session.authError ? 'authError' : 'historySignIn')}</p>{!session.loading && <BattleNetLoginButton />}</InfoPage>} />
@@ -375,6 +372,31 @@ function AppContent() {
       <footer className="footer"><span className="brand">{t('appName')}</span><Link to="/status">{t('navigationStatus')}</Link></footer>
     </div>
   </div><PlayActivityNotice /></AuthenticatedLobby></AuthenticatedPremadeQueue></AuthenticatedSoloQueue></AvatarPreferenceProvider>;
+}
+
+function AccountRedirect() {
+  const { language } = useLocale();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const controller = new AbortController();
+    async function redirect() {
+      let target = '/';
+      try {
+        const response = await fetch('/api/v1/me/play-character', { cache: 'no-store', signal: controller.signal });
+        if (response.ok) {
+          const body = await response.text();
+          const selection = body ? JSON.parse(body) : null;
+          target = playerProfilePath(selection?.region, selection?.name) ?? '/play';
+        }
+      } catch {
+        // A failed lookup does not mean the player has no character.
+      }
+      if (!controller.signal.aborted) navigate(localizedPath(target, language), { replace: true });
+    }
+    void redirect();
+    return () => controller.abort();
+  }, [language, navigate]);
+  return null;
 }
 
 function GroupRedirect() {
