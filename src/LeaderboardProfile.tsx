@@ -93,7 +93,7 @@ export function MyProfile({ accountId }: { accountId: string }) {
         if (!response.ok) throw new Error();
         const body = await response.text();
         const selection: SelectedCharacter | null = body ? JSON.parse(body) : null;
-        if (!controller.signal.aborted) setSelected(selection);
+        if (!controller.signal.aborted) setSelected(selection?.character?.level === 60 ? selection : null);
       } catch {
         if (!controller.signal.aborted) setFailed(true);
       }
@@ -132,7 +132,7 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
     playerProfilePath(group.region, member.characterName) === namedPath
     && (!realm || member.realm?.toLowerCase() === realm.toLowerCase()));
   const lobbyMember = lobbyMatches && lobbyMatches.length === 1 ? lobbyMatches[0] : undefined;
-  const rosterCharacter = group && lobbyMember?.characterName ? {
+  const rosterCharacter = group && lobbyMember?.characterName && lobbyMember.character?.level === 60 ? {
     name: lobbyMember.characterName, region: group.region, realm: lobbyMember.realm ?? "", character: lobbyMember.character ?? null,
   } : undefined;
   const season = params.get('season')?.toLowerCase() ?? '';
@@ -169,7 +169,7 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
     ? new URLSearchParams({ region: armoryRegion, name: armoryName }).toString() : '';
   const [armoryResult, setArmoryResult] = useState<{ query: string; character?: ArmoryCharacter }>();
   const armory = armoryResult?.query === armoryQuery ? armoryResult.character : undefined;
-  const loadingArmory = !profile && !rosterCharacter && !!armoryQuery && armoryResult?.query !== armoryQuery;
+  const loadingArmory = !rosterCharacter && !!armoryQuery && armoryResult?.query !== armoryQuery;
 
   useEffect(() => {
     if (!armoryQuery) return;
@@ -184,7 +184,7 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
         if (!response.ok) throw Error();
         const character: ArmoryCharacter = await response.json();
         if (typeof character.name !== 'string' || playerProfilePath(character.region, character.name) !== armoryPath
-          || !Number.isSafeInteger(character.level)) throw Error();
+          || character.level !== 60) throw Error();
         if (!controller.signal.aborted) setArmoryResult({ query: armoryQuery, character });
       } catch {
         if (!controller.signal.aborted) setArmoryResult({ query: armoryQuery });
@@ -262,7 +262,7 @@ export function LeaderboardProfile({ selected }: { selected?: SelectedCharacter 
   const selectedRating = profile?.[queue];
   const recentMatches = profile?.matches.filter(match => match.queue === (queue === 'solo' ? 'SOLO' : 'PREMADE')) ?? [];
   return <main className="content leaderboard-page info-page leaderboard-player-profile">
-    {!bannerCharacter ? <>
+    {!bannerCharacter || (!selected && !rosterCharacter && !armory) ? <>
       <h1>{t('leaderboardViewProfile')}</h1>
       <p role="status">{t(isLoading || isWaitingForLobby ? 'leaderboardProfileLoading' : 'leaderboardProfileUnavailable')}</p>
     </> : <>

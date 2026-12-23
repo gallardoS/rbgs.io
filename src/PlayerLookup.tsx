@@ -41,7 +41,7 @@ export function PlayerLookup({ compact = false, onFocus }: { compact?: boolean; 
         if (!response.ok) throw Error();
         const body: Results = await response.json();
         if (!Array.isArray(body.characters) || !Array.isArray(body.unavailableRegions)) throw Error();
-        if (!controller.signal.aborted) setResult({ query, data: body });
+        if (!controller.signal.aborted) setResult({ query, data: { ...body, characters: body.characters.filter(row => row.level === 60) } });
       } catch {
         if (!controller.signal.aborted) setResult({ query });
       }
