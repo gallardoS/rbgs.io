@@ -701,6 +701,8 @@ export const messages: Record<MessageKey, string> = {
   authChecking: 'Vérification de votre session…',
   signedInAs: 'Connecté en tant que',
   login: 'Se connecter avec Battle.net',
+  loginPurpose: 'Nous utilisons Battle.net pour vous identifier et récupérer la liste de vos personnages.',
+  loginPrivacy: 'rbgs.io n’a jamais accès à votre adresse e-mail ni à votre mot de passe Battle.net.',
   logout: 'Se déconnecter',
   authError: 'L’authentification est indisponible ou a été annulée. Réessayez.',
   statusHeading: 'État du service',

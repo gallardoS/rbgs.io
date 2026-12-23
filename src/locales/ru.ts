@@ -701,6 +701,8 @@ export const messages = {
   authChecking: "Проверка сеанса…",
   signedInAs: "Вы вошли как",
   login: "Войти через Battle.net",
+  loginPurpose: 'Через Battle.net мы определяем вашу учётную запись и получаем список персонажей.',
+  loginPrivacy: 'У rbgs.io нет доступа к вашей почте и паролю от Battle.net.',
   logout: "Выйти",
   authError: "Вход недоступен или отменён. Повторите попытку.",
   statusHeading: "Состояние сервиса",

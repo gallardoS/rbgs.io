@@ -159,7 +159,10 @@ function Home({ profile, loading, authError }: Session) {
     <div className="hero-actions">
       {loading ? <p role="status">{t('authChecking')}</p> : profile
         ? <Link className="button hero-play" to="/play" onClick={event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) openSeasonNotice(); }}>{t('navigationPlay')}</Link>
-        : <BattleNetLoginButton />}
+        : <>
+          <BattleNetLoginButton />
+          <p className="hero-login-note">{t('loginPurpose')} <span>{t('loginPrivacy')}</span></p>
+        </>}
       {authError && <p role="alert">{t('authError')}</p>}
     </div>
   </div></section><MatchJourney /><Leaderboard preview />

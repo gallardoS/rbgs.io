@@ -66,6 +66,8 @@ p { color: #b5b5ab; font-size: 1.125rem; line-height: 1.6; }
 .hero-features { max-width: 40rem; margin: .6rem auto 0; color: #a4a497; font-size: clamp(.875rem, 1.6vw, 1rem); text-wrap: balance; }
 .hero-actions { margin-top: 2.4rem; min-height: 4rem; }
 .hero-actions p { margin: 1rem auto 0; max-width: 32rem; font-size: .875rem; }
+.hero-actions .hero-login-note { margin-top: .95rem; font-size: .75rem; line-height: 1.55; color: #92958f; text-wrap: balance; }
+.hero-login-note span { display: block; margin-top: .18rem; }
 .hero-actions [role="alert"] { color: #f1b6a2; }
 .hero-actions h2 { font-size: 1.125rem; }
 .button, button { display: inline-flex; align-items: center; justify-content: center; gap: .7rem; padding: .9rem 1.3rem; min-height: 52px; border: 1px solid #ffffff26; border-radius: .6rem; background: #151817; color: #f5f5ed; font: inherit; font-size: .95rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s, box-shadow .2s; }
@@ -77,6 +79,8 @@ p { color: #b5b5ab; font-size: 1.125rem; line-height: 1.6; }
   nav { gap: 1rem; }
   nav a { font-size: .75rem; }
   .hero { padding: 5rem 1.25rem 7rem; }
+  .hero-actions .hero-login-note { max-width: 21rem; }
+  .hero-login-note span { margin-top: .45rem; }
   .hero-glow { background: radial-gradient(ellipse 95% 60% at 50% -5%, #facc1529, #eab3080d 45%, transparent 85%); }
   .particle-layer-0 .particle:nth-child(even) { display: none; }
 }

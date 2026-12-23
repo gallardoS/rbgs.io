@@ -701,6 +701,8 @@ export const messages = {
   authChecking: "Deine Sitzung wird geprüft…",
   signedInAs: "Angemeldet als",
   login: "Mit Battle.net anmelden",
+  loginPurpose: 'Über Battle.net erkennen wir dich und rufen deine Charakterliste ab.',
+  loginPrivacy: 'rbgs.io hat keinen Zugriff auf deine Battle.net-E-Mail-Adresse oder dein Passwort.',
   logout: "Abmelden",
   authError: "Die Anmeldung ist nicht verfügbar oder wurde abgebrochen. Versuche es erneut.",
   statusHeading: "Dienststatus",

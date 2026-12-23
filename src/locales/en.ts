@@ -699,6 +699,8 @@ export const messages = {
   authChecking: 'Checking your session…',
   signedInAs: 'Signed in as',
   login: 'Log in with Battle.net',
+  loginPurpose: 'We use Battle.net to identify you and retrieve your characters.',
+  loginPrivacy: 'rbgs.io never sees your email or password.',
   logout: 'Sign out',
   authError: 'Authentication is unavailable or was cancelled. Please try again.',
   statusHeading: 'Service status',

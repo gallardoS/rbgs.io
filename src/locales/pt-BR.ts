@@ -701,6 +701,8 @@ export const messages = {
   authChecking: "Verificando sua sessão…",
   signedInAs: "Conectado como",
   login: "Entrar com Battle.net",
+  loginPurpose: 'Usamos a Battle.net para identificar você e obter sua lista de personagens.',
+  loginPrivacy: 'O rbgs.io nunca tem acesso ao seu e-mail ou à sua senha da Battle.net.',
   logout: "Sair",
   authError: "O login está indisponível ou foi cancelado. Tente novamente.",
   statusHeading: "Status do serviço",

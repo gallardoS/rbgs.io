@@ -701,6 +701,8 @@ export const messages: Record<MessageKey, string> = {
   authChecking: 'Comprobando tu sesión…',
   signedInAs: 'Sesión iniciada como',
   login: 'Iniciar sesión con Battle.net',
+  loginPurpose: 'Usamos Battle.net para identificarte y obtener tu lista de personajes.',
+  loginPrivacy: 'rbgs.io nunca tiene acceso a tu correo ni a tu contraseña de Battle.net.',
   logout: 'Cerrar sesión',
   authError: 'El inicio de sesión no está disponible o se ha cancelado. Inténtalo de nuevo.',
   statusHeading: 'Estado del servicio',
