@@ -27,7 +27,7 @@ html[data-wargames-dismissed] .wargames-notice { display: none; }
   .wargames-notice .wargames-dismiss { right: 4px; width: 44px; min-height: 44px; }
   .wargames-notice { min-height: 44px; padding: 10px 52px 10px 16px; font-size: .8125rem; line-height: 1.4; text-wrap: pretty; }
 }
-.home-page { height: 100%; }
+.page-scroll:has(> .home-page) { container-type: size; }
 .page-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .back-to-top, .standings-page-button { width: 48px; min-height: 48px; padding: 0; border-radius: 50%; color: #facc15; background: #151817f5; box-shadow: 0 4px 24px #0006; }
 .back-to-top { position: fixed; right: max(1.25rem, env(safe-area-inset-right)); bottom: max(1.25rem, env(safe-area-inset-bottom)); z-index: 15; }
@@ -43,7 +43,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #facc15; outline-offs
 .content { max-width: var(--content-max-width); margin: 0 auto; padding: clamp(3rem, 9vw, 8rem) var(--content-inline-padding); }
 h1 { font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.08; margin: 0 0 1.5rem; }
 p { color: #b5b5ab; font-size: 1.125rem; line-height: 1.6; }
-.hero { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100%; padding: 6rem 1.5rem 9rem; overflow: hidden; }
+.hero { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100cqh; padding: 6rem 1.5rem 9rem; overflow: hidden; }
 .hero-background { position: absolute; z-index: -1; inset: 0; pointer-events: none; overflow: hidden; container-type: size; --rise: -100vh; background: linear-gradient(#070808a6, #070808cc), url('/hero-banner.webp') center / cover no-repeat; }
 .hero-glow { position: absolute; inset: 0; background: radial-gradient(ellipse 55% 65% at 50% -8%, #facc1529 0%, #eab30814 28%, #eab30805 58%, transparent 85%); }
 .particle-field { position: absolute; inset: 0; mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 75%, transparent), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); mask-composite: intersect; }
