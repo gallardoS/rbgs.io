@@ -158,7 +158,7 @@ export function CaptureTestAdmin({ accountId, onCreated, tester = false }: { acc
         {queueMessage && <p role="status">{queueMessage}</p>}
       </div>
     </section>}
-    <section className="profile-settings-section">
+    <section data-panel="tests" className="profile-settings-section">
     <div className="profile-section-heading"><h2>{t('captureTestHeading')}</h2><p>{t('captureTestDescription')}</p></div>
     <form className="device-pair-form" onSubmit={e => { e.preventDefault(); proposeIndividual(); }}>
       {!tester && <label>{t('captureTestEnvironment')}<select value={profile} disabled={busy} onChange={e => { setProfile(e.target.value); setKind('CAPTURE_ONLY'); setSelectedCharacter(null); setMessage(''); setCreated(false); }}>

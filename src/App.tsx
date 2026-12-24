@@ -363,7 +363,7 @@ function AppContent() {
         <Route path="/moderator" element={session.loading
           ? <InfoPage heading="navigationModerator"><p role="status">{t('authChecking')}</p></InfoPage>
           : (session.profile?.role === 'MODERATOR' || session.profile?.role === 'ADMIN')
-            ? <InfoPage heading="navigationModerator"><div className="profile-settings"><ModeratorMatches key={session.profile.id} accountId={session.profile.id} /></div></InfoPage>
+            ? <ModeratorMatches role={session.profile.role} key={session.profile.id} accountId={session.profile.id} />
             : <Navigate to={localizedPath('/', language)} replace />} />
         <Route path="/status" element={<Status />} /><Route path="*" element={<NotFound />} /></Routes>
       {session.profile && (session.profile.role === 'TESTER' || session.profile.role === 'MODERATOR' || session.profile.role === 'ADMIN') &&

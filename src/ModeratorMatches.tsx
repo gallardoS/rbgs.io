@@ -1,4 +1,7 @@
+import { ModeratorLayout } from './ModeratorLayout';
+import { ModeratorActivity } from './ModeratorActivity';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ModeratorAccounts } from './ModeratorAccounts';
 import { CaptureTestAdmin } from './CaptureTestAdmin';
 import { ModeratorDisputes } from './ModeratorDisputes';
 import { useLocale } from './locales';
@@ -192,7 +195,7 @@ function DecisionForm({ match, data, onDenied, onResolved, onReload }: {
   </form>;
 }
 
-export function ModeratorMatches({ accountId }: { accountId: string }) {
+export function ModeratorMatches({ accountId, role }: { accountId: string; role: string }) {
   const { t, language } = useLocale();
   const [filter, setFilter] = useState<string>('ALL');
   const [rows, setRows] = useState<Match[] | null>(null);
@@ -262,12 +265,12 @@ export function ModeratorMatches({ accountId }: { accountId: string }) {
   }
 
   if (denied) return <section className="profile-settings-section moderator-matches"><p role="alert">{t('moderationAccessError')}</p><button onClick={() => void load()}>{t('moderationRetry')}</button></section>;
-  return <>
-    <CaptureTestAdmin accountId={accountId} onCreated={onCreated} />
-    <section className="profile-settings-section moderator-matches" aria-labelledby="moderation-heading">
-      <header className="moderation-toolbar"><div><h2 id="moderation-heading">{t('moderationMatches')}</h2><p>{t('moderationDescription')}</p></div>
-        <button disabled={loading || busy !== null} onClick={() => setRefresh(v => v + 1)}>{t('moderationRefresh')}</button></header>
-      <label className="moderation-filter">{t('moderationFilter')}<select value={filter} disabled={busy !== null} onChange={e => { setRows(null); setFilter(e.target.value); setConfirm(null); setAction(null); }}>{filters.map(value => <option key={value} value={value}>{t(statusKeys[value])}</option>)}</select></label>
+  return <ModeratorLayout role={role} key={role}>
+    <section data-panel="feed" className="moderator-matches mod-feed" aria-labelledby="moderation-heading">
+      <header className="moderation-toolbar"><h2 id="moderation-heading">{t('moderationMatches')}</h2>
+        <button disabled={loading || busy !== null} onClick={() => setRefresh(v => v + 1)}>{t('moderationRefresh')}</button>
+      <label className="moderation-filter">{t('moderationFilter')}<select value={filter} disabled={busy !== null} onChange={e => { setRows(null); setFilter(e.target.value); setConfirm(null); setAction(null); }}>{filters.map(value => <option key={value} value={value}>{t(statusKeys[value])}</option>)}</select></label></header>
+      <p className="mod-info">{t('moderationDescription')}</p>
       {loading && <p role="status">{t('moderationLoading')}</p>}
       {loadError && <p role="alert">{t(rows === null ? 'moderationLoadError' : 'moderationRefreshError')}</p>}
       {action && <p className={action.error ? 'moderation-error' : 'moderation-success'} role={action.error ? 'alert' : 'status'}>{t(action.key)}</p>}
@@ -277,7 +280,7 @@ export function ModeratorMatches({ accountId }: { accountId: string }) {
         const state = isCancelled ? 'CANCELLED' : match.result.status;
         const reason = reasonKey(isCancelled ? 'ASSIGNMENT_CANCELLED' : match.result.reason);
         return <article className={`moderation-match${match.matchId === created ? ' is-created' : ''}`} key={match.matchId}>
-          <div className="moderation-match-heading"><h3>{t(match.evidencePolicy === 'CAPTURE_ONLY' ? 'moderationCaptureOnly' : 'moderationFullRoster')} <span>{t(match.mode === 'CONTROLLED_TEST' ? 'moderationTest' : 'moderationMatch')}</span></h3><span className={`moderation-status is-${state.toLowerCase()}`}>{t(statusKeys[state])}</span></div>
+          <div className="mod-summary"><div className="moderation-match-heading"><h3>{t(match.evidencePolicy === 'CAPTURE_ONLY' ? 'moderationCaptureOnly' : 'moderationFullRoster')} <span>{t(match.mode === 'CONTROLLED_TEST' ? 'moderationTest' : 'moderationMatch')}</span></h3><span className={`moderation-status is-${state.toLowerCase()}`}>{t(statusKeys[state])}</span></div>
           <code className="moderation-match-id">{match.matchId}</code>
           <p><time dateTime={match.createdAt}>{new Date(match.createdAt).toLocaleString(language)}</time> · {match.roster.map(p => p.name).join(', ')}</p>
           {reason && <p className="moderation-reason">{t(reason)}</p>}
@@ -285,12 +288,15 @@ export function ModeratorMatches({ accountId }: { accountId: string }) {
           {!isCancelled && ['VERIFIED', 'RESOLVED'].includes(match.result.status) && <p>{match.result.outcome === 'DRAW' ? t('moderationDraw') : `${t('moderationWinner')}: ${t('moderationTeam')} ${match.result.winningTeam}`}</p>}
           {match.result.explanation && <p>{match.result.explanation}</p>}
           <div className="moderation-actions"><button aria-expanded={selected === match.matchId} aria-controls={`evidence-${match.matchId}`} onClick={() => setSelected(current => current === match.matchId ? null : match.matchId)}>{t(selected === match.matchId ? 'moderationHideDetails' : 'moderationDetails')}</button>
-            {match.canCancel && !isCancelled && <button disabled={busy !== null} onClick={() => { setConfirm(match.matchId); setAction(null); }}>{t('moderationCancel')}</button>}</div>
+            {match.canCancel && !isCancelled && <button disabled={busy !== null} onClick={() => { setConfirm(match.matchId); setAction(null); }}>{t('moderationCancel')}</button>}</div></div>
           {confirm === match.matchId && <div className="moderation-confirm" role="group" aria-label={t('moderationConfirmCancel')}><p>{t('moderationConfirmCancel')}</p><button autoFocus disabled={busy !== null} onClick={() => void cancel(match)}>{t(busy === match.matchId ? 'moderationCancelling' : 'moderationConfirm')}</button><button disabled={busy !== null} onClick={() => setConfirm(null)}>{t('moderationKeep')}</button></div>}
           {selected === match.matchId && <div id={`evidence-${match.matchId}`}><MatchDetails match={match} onDenied={accessDenied} onResolved={() => { setAction({ id: match.matchId, key: 'moderationDecisionSaved', error: false }); setRefresh(v => v + 1); }} /></div>}
         </article>;
       })}</div>
       {cursor && <button disabled={loading || busy !== null} onClick={() => void load(cursor)}>{t('moderationMore')}</button>}
     </section>
-  </>;
+    <ModeratorActivity onDenied={accessDenied} />
+    <CaptureTestAdmin accountId={accountId} onCreated={onCreated} />
+    {role === 'ADMIN' && <ModeratorAccounts onDenied={accessDenied} />}
+  </ModeratorLayout>;
 }
