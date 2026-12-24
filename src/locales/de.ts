@@ -413,7 +413,7 @@ export const messages = {
   layoutResize: "Größe ändern",
   terminalAccounts: "Benutzer",
   terminalRoles: "Rollen",
-  terminalHelp: "USER entzieht Sonderrechte. ADMIN-Konten sind geschützt.",
+  terminalHelp: "Eine oder beide Rollen wählen. Ohne Auswahl gilt USER. ADMIN-Konten sind geschützt.",
   terminalApply: "Änderung übernehmen",
   terminalSaved: "Rolle aktualisiert",
   terminalError: "Vorgang fehlgeschlagen. Liste aktualisieren und Rolle prüfen.",

@@ -411,7 +411,7 @@ export const messages = {
   layoutResize: "Resize panels",
   terminalAccounts: "Users",
   terminalRoles: "Roles",
-  terminalHelp: "Choose USER to remove privileges. ADMIN accounts are protected.",
+  terminalHelp: "Select either or both roles. Clear both for USER. ADMIN accounts are protected.",
   terminalApply: "Apply change",
   terminalSaved: "Role updated",
   terminalError: "Could not complete the request. Refresh the list and check the role.",

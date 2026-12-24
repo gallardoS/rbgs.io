@@ -127,7 +127,7 @@
 .mod-terminal .moderation-match-id { color: #96a4b4; font-size: 11px; }
 .mod-terminal .moderation-actions { margin-top: 6px; }
 .mod-directory input { width: 7rem; }
-.mod-account { display: grid; grid-template-columns: minmax(0,1fr) 5rem 6rem; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid #262c33; overflow-wrap: anywhere; }
+.mod-account { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid #262c33; overflow-wrap: anywhere; }
 .mod-account:nth-child(even), .mod-terminal .moderation-match:nth-child(even) { background: #151a20; }
 .mod-account:hover, .mod-terminal .moderation-match:hover { background: #1b232e; }
 .mod-account small { color: #929eac; }
@@ -141,7 +141,6 @@
   .mod-grid > section { max-height: 70dvh; }
   .mod-terminal .device-pair-form { grid-template-columns: minmax(0,1fr); }
   .mod-account { grid-template-columns: minmax(0,1fr) auto; }
-  .mod-account select { grid-column: 1 / -1; }
 }
 
 @container (min-width: 850px) {
@@ -189,7 +188,6 @@
 .mod-queue td:last-child { color: #ffda55; white-space: nowrap; }
 @media (min-width: 801px) and (max-width: 1050px) {
   .mod-terminal .mod-account { grid-template-columns: minmax(0,1fr) auto; }
-  .mod-account select { grid-column: 1 / -1; }
   .mod-terminal :is(th,td) { padding: 5px 3px; font-size: 11px; }
 }
 
@@ -222,7 +220,7 @@
   .mod-grid [data-split]:is(:hover,:focus-visible,:active)::after { background: var(--accent); }
 }
 @media (max-width: 800px) { .mod-bar .layout-hint { display: none; } }
-@container (max-width: 320px) {
-  .mod-account { grid-template-columns: minmax(0,1fr) auto; }
-  .mod-account select { grid-column: 1 / -1; }
-}
+.mod-grants { grid-column: 1 / -1; display: flex; gap: 1.2rem; flex-wrap: wrap; }
+.mod-grants label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; min-height: 30px; }
+.mod-grants input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--panel); }
+.mod-account code { white-space: normal; }

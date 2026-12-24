@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useLocale } from './locales';
 
-type Row = { id: string; displayName: string; region: string; role: string };
+type Row = { id: string; displayName: string; region: string; role: string; roles?: string[] };
 type Directory = { items: Row[]; hasMore: boolean };
 const path = '/api/v1/moderation/accounts';
-const editable = ['USER', 'TESTER', 'MODERATOR'];
+const editable = ['MODERATOR', 'TESTER'];
+const assigned = (row: Row) => row.roles ?? [row.role];
 
 export function ModeratorAccounts({ onDenied }: { onDenied: () => void }) {
   const { t } = useLocale();
@@ -13,7 +14,7 @@ export function ModeratorAccounts({ onDenied }: { onDenied: () => void }) {
   const [refresh, setRefresh] = useState(0);
   const [data, setData] = useState<Directory | null>(null);
   const [failed, setFailed] = useState(false);
-  const [pending, setPending] = useState<{ row: Row; role: string } | null>(null);
+  const [pending, setPending] = useState<{ row: Row; roles: string[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -40,9 +41,17 @@ export function ModeratorAccounts({ onDenied }: { onDenied: () => void }) {
     setPage(nextPage); setRefresh(v => v + 1);
   }
 
+  function toggle(row: Row, role: string) {
+    const current = pending?.row.id === row.id ? pending.roles : assigned(row);
+    const roles = editable.filter(value => value === role ? !current.includes(value) : current.includes(value));
+    if (!roles.length) roles.push('USER');
+    setNotice('');
+    setPending(roles.join() === assigned(row).join() ? null : { row, roles });
+  }
+
   async function save() {
     if (!pending || busy) return;
-    const { row, role } = pending;
+    const { row, roles } = pending;
     setBusy(true);
     try {
       const token = document.cookie.split('; ').find(c => c.startsWith('XSRF-TOKEN='))?.slice(11);
@@ -50,12 +59,12 @@ export function ModeratorAccounts({ onDenied }: { onDenied: () => void }) {
       const response = await fetch(path + '/' + encodeURIComponent(row.id) + '/role', {
         method: 'PUT', signal: AbortSignal.timeout(10000),
         headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': decodeURIComponent(token) },
-        body: JSON.stringify({ expectedRole: row.role, role })
+        body: JSON.stringify({ expectedRoles: assigned(row), roles })
       });
       if (response.status === 401 || response.status === 403) return onDenied();
       if (response.status !== 204) throw Error();
-      setData(d => d && ({ ...d, items: d.items.map(item => item.id === row.id ? { ...item, role } : item) }));
-      setNotice(t('terminalSaved') + ' · ' + row.displayName + ' → ' + role);
+      setData(d => d && ({ ...d, items: d.items.map(item => item.id === row.id ? { ...item, role: roles[0], roles } : item) }));
+      setNotice(t('terminalSaved') + ' · ' + row.displayName + ' → ' + roles.join(' + '));
     } catch {
       reload(page);
       setNotice(t('terminalError'));
@@ -75,14 +84,16 @@ export function ModeratorAccounts({ onDenied }: { onDenied: () => void }) {
       !data.items.length ? <p>{t('terminalEmpty')}</p> : data.items.map(row =>
         <div className="mod-account" key={row.id}>
           <div><strong>{row.displayName}</strong> <small>{row.region}</small></div>
-          <code>{row.role}</code>
-          {editable.includes(row.role) && <select aria-label={t('terminalRoles') + ' · ' + row.displayName}
-            disabled={busy} value={pending?.row.id === row.id ? pending.role : row.role}
-            onChange={e => { setNotice(''); setPending(e.target.value === row.role ? null : { row, role: e.target.value }); }}>
-            {editable.map(role => <option key={role}>{role}</option>)}
-          </select>}
+          <code>{assigned(row).join(' + ')}</code>
+          {row.role !== 'ADMIN' && <div className="mod-grants" role="group" aria-label={row.displayName}>
+            {editable.map(role => <label key={role}>
+              <input type="checkbox" disabled={busy || (!!pending && pending.row.id !== row.id)}
+                checked={(pending?.row.id === row.id ? pending.roles : assigned(row)).includes(role)}
+                onChange={() => toggle(row, role)} />{role}
+            </label>)}
+          </div>}
           {pending?.row.id === row.id && <div className="mod-change">
-            <span>{row.displayName} · {row.role} → {pending.role}</span>
+            <span>{row.displayName} · {assigned(row).join(' + ')} → {pending.roles.join(' + ')}</span>
             <button disabled={busy} onClick={() => void save()}>{t('terminalApply')}</button>
             <button disabled={busy} onClick={() => setPending(null)}>{t('selectionCancel')}</button>
           </div>}

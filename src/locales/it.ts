@@ -413,7 +413,7 @@ export const messages = {
   layoutResize: "Ridimensiona",
   terminalAccounts: "Utenti",
   terminalRoles: "Ruoli",
-  terminalHelp: "Scegli USER per revocare i privilegi. Gli account ADMIN sono protetti.",
+  terminalHelp: "Seleziona uno o entrambi i ruoli. Nessuna selezione equivale a USER. Gli account ADMIN sono protetti.",
   terminalApply: "Applica modifica",
   terminalSaved: "Ruolo aggiornato",
   terminalError: "Operazione non riuscita. Aggiorna la lista e verifica il ruolo.",

@@ -413,7 +413,7 @@ export const messages: Record<MessageKey, string> = {
   layoutResize: "Ajustar tamaño",
   terminalAccounts: "Usuarios",
   terminalRoles: "Roles",
-  terminalHelp: "Elige USER para retirar permisos. Las cuentas ADMIN están protegidas.",
+  terminalHelp: "Marca uno o ambos roles. Sin marcas queda USER. Las cuentas ADMIN están protegidas.",
   terminalApply: "Aplicar cambio",
   terminalSaved: "Rol actualizado",
   terminalError: "No se pudo completar la operación. Actualiza la lista y revisa el rol.",

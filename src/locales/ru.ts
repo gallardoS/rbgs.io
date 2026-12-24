@@ -413,7 +413,7 @@ export const messages = {
   layoutResize: "Изменить размер",
   terminalAccounts: "Пользователи",
   terminalRoles: "Роли",
-  terminalHelp: "Выберите USER для снятия прав. Аккаунты ADMIN защищены.",
+  terminalHelp: "Выберите одну или обе роли. Без отметок останется USER. Аккаунты ADMIN защищены.",
   terminalApply: "Применить",
   terminalSaved: "Роль обновлена",
   terminalError: "Не удалось выполнить операцию. Обновите список и проверьте роль.",

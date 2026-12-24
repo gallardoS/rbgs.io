@@ -171,7 +171,7 @@ function Home({ profile, loading, authError }: Session) {
   </main>;
 }
 
-type Profile = { id: string; displayName: string; region: string; role: string };
+type Profile = { id: string; displayName: string; region: string; role: string; roles?: string[] };
 
 function Status() {
   const { t } = useLocale();
@@ -366,7 +366,7 @@ function AppContent() {
             ? <ModeratorMatches role={session.profile.role} key={session.profile.id} accountId={session.profile.id} />
             : <Navigate to={localizedPath('/', language)} replace />} />
         <Route path="/status" element={<Status />} /><Route path="*" element={<NotFound />} /></Routes>
-      {session.profile && (session.profile.role === 'TESTER' || session.profile.role === 'MODERATOR' || session.profile.role === 'ADMIN') &&
+      {session.profile && (session.profile.role === 'ADMIN' || (session.profile.roles ?? [session.profile.role]).includes('TESTER')) &&
         <TesterPopup key={session.profile.id} accountId={session.profile.id} />}
       <div className="back-to-top-anchor"><BackToTop /></div>
       <footer className="footer"><span className="brand">{t('appName')}</span><Link to="/status">{t('navigationStatus')}</Link></footer>

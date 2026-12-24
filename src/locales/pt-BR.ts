@@ -413,7 +413,7 @@ export const messages = {
   layoutResize: "Redimensionar",
   terminalAccounts: "Usuários",
   terminalRoles: "Funções",
-  terminalHelp: "Escolha USER para remover privilégios. As contas ADMIN são protegidas.",
+  terminalHelp: "Marque uma ou ambas as funções. Desmarque tudo para USER. As contas ADMIN são protegidas.",
   terminalApply: "Aplicar alteração",
   terminalSaved: "Função atualizada",
   terminalError: "Falha na operação. Atualize a lista e confira a função.",
