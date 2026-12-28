@@ -411,6 +411,7 @@ export const messages = {
   layoutSaved: "Вид сохранён",
   layoutError: "Ошибка синхронизации",
   layoutResize: "Изменить размер",
+  terminalCreated: "Создан",
   terminalAccounts: "Пользователи",
   terminalRoles: "Роли",
   terminalHelp: "Выберите одну или обе роли. Без отметок останется USER. Аккаунты ADMIN защищены.",

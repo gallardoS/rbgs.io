@@ -411,6 +411,7 @@ export const messages: Record<MessageKey, string> = {
   layoutSaved: "Disposition enregistrée",
   layoutError: "Échec de la synchronisation",
   layoutResize: "Redimensionner",
+  terminalCreated: "Création",
   terminalAccounts: "Utilisateurs",
   terminalRoles: "Rôles",
   terminalHelp: "Cochez un ou deux rôles. Décochez tout pour USER. Les comptes ADMIN sont protégés.",

@@ -411,6 +411,7 @@ export const messages: Record<MessageKey, string> = {
   layoutSaved: "Diseño guardado",
   layoutError: "Error al sincronizar el diseño",
   layoutResize: "Ajustar tamaño",
+  terminalCreated: "Alta",
   terminalAccounts: "Usuarios",
   terminalRoles: "Roles",
   terminalHelp: "Marca uno o ambos roles. Sin marcas queda USER. Las cuentas ADMIN están protegidas.",

@@ -411,6 +411,7 @@ export const messages = {
   layoutSaved: "Layout gespeichert",
   layoutError: "Synchronisierung fehlgeschlagen",
   layoutResize: "Größe ändern",
+  terminalCreated: "Erstellt",
   terminalAccounts: "Benutzer",
   terminalRoles: "Rollen",
   terminalHelp: "Eine oder beide Rollen wählen. Ohne Auswahl gilt USER. ADMIN-Konten sind geschützt.",

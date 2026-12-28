@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useLocale } from './locales';
 
-type Row = { id: string; displayName: string; region: string; role: string; roles?: string[] };
+type Row = { id: string; displayName: string; region: string; createdAt: string; role: string; roles?: string[] };
 type Directory = { items: Row[]; hasMore: boolean };
 const path = '/api/v1/moderation/accounts';
 const editable = ['MODERATOR', 'TESTER'];
 const assigned = (row: Row) => row.roles ?? [row.role];
 
 export function ModeratorAccounts({ onDenied }: { onDenied: () => void }) {
-  const { t } = useLocale();
+  const { t, language } = useLocale();
+  const date = new Intl.DateTimeFormat(language, { day: '2-digit', month: '2-digit', year: 'numeric' });
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [refresh, setRefresh] = useState(0);
@@ -75,21 +76,26 @@ export function ModeratorAccounts({ onDenied }: { onDenied: () => void }) {
     <header className="moderation-toolbar">
       <h2>{t('terminalAccounts')} / {t('terminalRoles')}</h2>
       <button disabled={busy} onClick={() => reload(page)}>{t('moderationRefresh')}</button>
-    <input type="search" aria-label="BattleTag" placeholder="BattleTag" maxLength={100} disabled={busy}
-      value={search} onChange={e => { setSearch(e.target.value); reload(0); }} />
+      <input type="search" aria-label="BattleTag" placeholder="BattleTag" maxLength={100} disabled={busy}
+        value={search} onChange={e => { setSearch(e.target.value); reload(0); }} />
+      <div className="mod-columns" aria-hidden="true">
+        <span>BattleTag</span><span className="mod-created">{t('terminalCreated')}</span>
+        {editable.map(role => <span key={role}>{role}</span>)}
+      </div>
     </header>
-    <p className="mod-info">{t('terminalHelp')}</p>
     {notice && <p role="status">{notice}</p>}
     {failed ? <p role="alert">{t('terminalError')}</p> : !data ? <p role="status">{t('terminalAccounts')}…</p> :
       !data.items.length ? <p>{t('terminalEmpty')}</p> : data.items.map(row =>
         <div className="mod-account" key={row.id}>
-          <div><strong>{row.displayName}</strong> <small>{row.region}</small></div>
-          <code>{assigned(row).join(' + ')}</code>
-          {row.role !== 'ADMIN' && <div className="mod-grants" role="group" aria-label={row.displayName}>
+          <div className="mod-name" title={row.displayName}><strong>{row.displayName}</strong> <small>{row.region}</small></div>
+          <time className="mod-created" dateTime={row.createdAt}>
+            {row.createdAt && date.format(new Date(row.createdAt))}
+          </time>
+          {row.role === 'ADMIN' ? <code>ADMIN</code> : <div className="mod-grants" role="group" aria-label={row.displayName}>
             {editable.map(role => <label key={role}>
-              <input type="checkbox" disabled={busy || (!!pending && pending.row.id !== row.id)}
+              <input type="checkbox" aria-label={role} disabled={busy || (!!pending && pending.row.id !== row.id)}
                 checked={(pending?.row.id === row.id ? pending.roles : assigned(row)).includes(role)}
-                onChange={() => toggle(row, role)} />{role}
+                onChange={() => toggle(row, role)} />
             </label>)}
           </div>}
           {pending?.row.id === row.id && <div className="mod-change">
@@ -103,5 +109,6 @@ export function ModeratorAccounts({ onDenied }: { onDenied: () => void }) {
       {page + 1}
       <button disabled={busy || !data?.hasMore} onClick={() => reload(page + 1)}>{t('leaderboardNext')}</button>
     </footer>}
+    <p className="mod-info">{t('terminalHelp')}</p>
   </section>;
 }

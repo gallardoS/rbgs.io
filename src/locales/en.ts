@@ -409,6 +409,7 @@ export const messages = {
   layoutSaved: "Layout saved",
   layoutError: "Layout sync failed",
   layoutResize: "Resize panels",
+  terminalCreated: "Created",
   terminalAccounts: "Users",
   terminalRoles: "Roles",
   terminalHelp: "Select either or both roles. Clear both for USER. ADMIN accounts are protected.",
